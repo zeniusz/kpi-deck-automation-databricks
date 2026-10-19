@@ -1,7 +1,13 @@
 # KPI Deck Automation for Databricks
 
-A Streamlit app that automates a monthly reporting cycle: raw Excel exports are routed, cleaned and
-loaded into Unity Catalog tables, and a PowerPoint KPI deck is refreshed from the newest data.
+A Streamlit app that automates a monthly reporting cycle in two halves:
+
+1. **Excel → Databricks.** Raw Excel exports from different sources are routed to the right table, cleaned,
+   de-duplicated and loaded without double-counting a month.
+2. **Databricks → PowerPoint.** The KPI deck is refreshed from the newest data: tagged numbers are replaced,
+   and **dashboard charts and maps are captured as screenshots and placed into the matching boxes of the
+   template**, while everything else on the slides stays untouched.
+
 Python 3.11+ · Streamlit · Databricks SQL / SDK · pandas · python-pptx · Playwright · pytest.
 
 > **Portfolio edition.** Every organisation name, host, catalog, dashboard id and data row is
@@ -15,8 +21,9 @@ Python 3.11+ · Streamlit · Databricks SQL / SDK · pandas · python-pptx · Pl
 I am a contributor in a Data & Analytics team that builds KPIs and dashboards on Databricks for a set of
 internal programmes: a community, trainings on two learning platforms, events, a guild and a revenue view.
 Management sees the results in a monthly KPI deck. **The idea for this tool was mine**: I noticed the same
-manual steps repeating every month, proposed automating them, and designed and built it end to end, from the
-upload rules to the deck refresh. This repository is the portfolio edition of that work.
+manual steps repeating every month and proposed automating them. I defined what it had to do, from the
+upload rules to the deck refresh, and built it with support from an AI coding assistant (Claude). This
+repository is the portfolio edition of that work.
 
 ## The problem
 The data does not arrive in one place or one shape. The Excel files come from different sources and
