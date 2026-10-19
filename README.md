@@ -1,5 +1,7 @@
 # KPI Deck Automation for Databricks
 
+**Automates a monthly KPI cycle on Databricks. Cleans and loads Excel exports into tables, then refreshes a PowerPoint deck: updates the numbers and drops dashboard charts and maps, captured as screenshots, into the template’s tagged boxes.**
+
 A Streamlit app that automates a monthly reporting cycle in two halves:
 
 1. **Excel → Databricks.** Raw Excel exports from different sources are routed to the right table, cleaned,
