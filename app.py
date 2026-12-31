@@ -2,14 +2,14 @@
 
 TWO SERVICES that run independently, in any order, in different sessions:
 
-  Service 1 · services/1_Load_to_Databricks.py  "Files → Databricks"
-      Upload Excel → archive the raw file into the UC Volume (never deleted) →
-      clean + derive the missing columns → APPEND rows to the bronze table → refresh Genie +
+  Service 1 · services/1_Load_to_Databricks.py  "Files to Databricks"
+      Upload Excel to archive the raw file into the UC Volume (never deleted) →
+      clean + derive the missing columns to APPEND rows to the bronze table to refresh Genie +
       dashboards. Records what it wrote to .run_manifest.json.
 
   Service 2 · services/2_Update_Presentation.py "Presentation Update"
-      Detect what new data landed → refresh the dashboards at the newest month → capture the tile
-      images → update the tagged template's numbers and charts, leaving everything else untouched →
+      Detect what new data landed to refresh the dashboards at the newest month to capture the tile
+      images to update the tagged template's numbers and charts, leaving everything else untouched →
       download the deck and (optionally) a written summary of what changed.
 
 The only link between them is Databricks itself: Service 2 reads whatever Service 1 (or a notebook,
@@ -33,7 +33,7 @@ st.set_page_config(
 # The default page is always served at "/" and its url_path is IGNORED — setting one here made
 # /overview look like a valid route when it actually rendered Streamlit's "Page not found" dialog.
 home = st.Page("services/0_Home.py", title="Overview", icon=":material/home:", default=True)
-load = st.Page("services/1_Load_to_Databricks.py", title="Files → Databricks", icon=":material/upload:",
+load = st.Page("services/1_Load_to_Databricks.py", title="Files to Databricks", icon=":material/upload:",
                url_path="load")
 deck = st.Page("services/2_Update_Presentation.py", title="Presentation Update", icon=":material/slideshow:",
                url_path="presentation")

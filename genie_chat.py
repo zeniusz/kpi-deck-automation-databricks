@@ -38,7 +38,7 @@ APP_KNOWLEDGE: list[tuple[tuple[str, ...], str, str]] = [
          "overview", "purpose"),
         "What this app does",
         "It has two services that work **independently**:\n\n"
-        "- **Files → Databricks** — upload the new Excel sheets. Each file is archived into its UC "
+        "- **Files to Databricks** — upload the new Excel sheets. Each file is archived into its UC "
         "Volume folder, cleaned, missing columns are filled in, and the rows are **appended** to "
         "the bronze table.\n"
         "- **Presentation Update** — refreshes the dashboards at the newest month, captures each "
@@ -318,7 +318,7 @@ def _domains_answer() -> str:
     )
 
 
-# Question triggers → the generator that answers them. Same matching machinery as APP_KNOWLEDGE.
+# Question triggers to the generator that answers them. Same matching machinery as APP_KNOWLEDGE.
 CODE_KNOWLEDGE: list[tuple[tuple[str, ...], str, "callable"]] = [
     (("what tables", "which tables", "list the tables", "table inventory", "how many tables",
       "what data is there", "what is in databricks", "which schema", "what schema",

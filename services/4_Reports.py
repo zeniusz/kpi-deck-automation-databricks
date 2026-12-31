@@ -148,7 +148,7 @@ if build:
 
         runs = read_manifest()
         loaded = [
-            f"{w['filename']} → {w['table'].split('.')[-1]} ({w.get('rows', 0):,} rows)"
+            f"{w['filename']} to {w['table'].split('.')[-1]} ({w.get('rows', 0):,} rows)"
             for r in runs[:1] for w in r.writes
         ]
         with st.spinner("Querying Databricks…"):

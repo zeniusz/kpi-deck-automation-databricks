@@ -3,9 +3,9 @@
 Runs COMPLETELY INDEPENDENTLY of the ingestion half: no Excel is required. It refreshes the deck
 from WHATEVER IS ALREADY IN DATABRICKS.
 
-Flow: detect that new data landed → refresh the dashboards (auto-filtered to the newest month) →
-capture the tile images → update the tagged template's KPI numbers and chart images, keeping every
-other bit of the template untouched → download.
+Flow: detect that new data landed to refresh the dashboards (auto-filtered to the newest month) →
+capture the tile images to update the tagged template's KPI numbers and chart images, keeping every
+other bit of the template untouched to download.
 
 Detection is informational only. It never blocks the refresh, because the deck must always be
 re-buildable from the current state of Databricks (data may have been loaded by a notebook or the
@@ -74,7 +74,7 @@ sidebar(
 title(
     "Presentation",
     "Update",
-    "Detects new data in Databricks → refreshes the dashboards → updates the tagged template's "
+    "Detects new data in Databricks to refreshes the dashboards to updates the tagged template's "
     "numbers and chart images. Everything else in the deck is left exactly as it is.",
 )
 
@@ -266,7 +266,7 @@ if run and uploaded:
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         run_chart_dir = CHART_DIR / timestamp
 
-        # ── Dashboards → chart images ──────────────────────────────────────────────────────────
+        # ── Dashboards to chart images ──────────────────────────────────────────────────────────
         if use_screenshots:
             # Only capture tiles this deck actually references, so a revenue deck opens 1 dashboard
             # instead of all 5.
@@ -468,7 +468,7 @@ if build:
 
         prev_run = last_run()
         loaded = [
-            f"{w['filename']} → {w['table'].split('.')[-1]} ({w.get('rows', 0):,} rows)"
+            f"{w['filename']} to {w['table'].split('.')[-1]} ({w.get('rows', 0):,} rows)"
             for w in (prev_run.writes if prev_run else [])
         ]
         with st.spinner("Comparing periods in Databricks…"):

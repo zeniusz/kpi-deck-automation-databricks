@@ -4,11 +4,11 @@ The two services stay independent (that is the architecture), but the normal mon
 both back-to-back: load the new sheets, then rebuild the deck from the data that just landed. This
 page chains them in the correct order and shows one progress bar:
 
-    Excel → Volume archive → clean/derive → append rows
-      → refresh Genie + dashboards
-        → capture the tiles at the newest month
-          → update the tagged deck
-            → download deck + change summary
+    Excel to Volume archive to clean/derive to append rows
+      to refresh Genie + dashboards
+        to capture the tiles at the newest month
+          to update the tagged deck
+            to download deck + change summary
 
 Ordering matters and is enforced here: the deck must be built AFTER the load, otherwise the
 dashboards and the live KPI queries (which follow max(Reporting_Month)) would still show last
@@ -74,7 +74,7 @@ sidebar(
     "Full run · both services",
     [
         "Upload the Excel sheet(s) + the tagged deck.",
-        "Load into Databricks (archive → clean → append).",
+        "Load into Databricks (archive to clean to append).",
         "Refresh Genie + dashboards.",
         "Capture the visuals and update the deck.",
         "Download the deck + the change summary.",
@@ -150,7 +150,7 @@ if excel_files:
             f"<span class='mode-tag'>{mode}</span><br>"
             f"🎯 {html.escape(plan.full_table or ('— archived to the Volume only' if plan.route and plan.route.mode.value == 'archive_only' else '— no matching rule'))}"
             + (f" &nbsp;·&nbsp; 🗓️ {plan.reporting_month}" if plan.reporting_month else "")
-            + f"<br>🔢 {plan.rows_in} → {final_rows} rows"
+            + f"<br>🔢 {plan.rows_in} to {final_rows} rows"
             + (f"<br><span class='small-note'>• {cross_note} additional cross-file duplicate(s) "
                "removed by email.</span>" if cross_note else "")
             + ("<br><span class='small-note'>• File-preview rows are not the member KPI. The write "
@@ -252,7 +252,7 @@ if run:
                     skipped.append(msg)
                     continue
                 step(0.05 + 0.30 * (i - 1) / total,
-                     f"Loading {plan.filename} → {plan.route.table}…")
+                     f"Loading {plan.filename} to {plan.route.table}…")
                 facts: dict = {}
                 if email_filled.get(i - 1):
                     log_ok(f"Filled {email_filled[i - 1]} missing email(s) by unique name match.")
@@ -386,7 +386,7 @@ if run:
 
                 conn = _connect()
             loaded = [
-                f"{w.filename} → {w.table.split('.')[-1]} ({w.rows:,} rows)" for w in records
+                f"{w.filename} to {w.table.split('.')[-1]} ({w.rows:,} rows)" for w in records
             ]
             st.session_state.fr_summary = summarise(conn, loaded=loaded)
             log_ok("Change summary ready.")

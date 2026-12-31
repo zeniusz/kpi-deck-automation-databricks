@@ -1,8 +1,8 @@
 """PART 1 — Load Excel into Databricks.
 
 Runs COMPLETELY INDEPENDENTLY of the presentation half: no deck is required, nothing here touches
-PowerPoint. Upload one or more Excel files → each is archived into its UC Volume (never deleted; the same
-filename replaces its own archived copy) → cleaned/derived per the ingestion guide → rows APPENDED to the target
+PowerPoint. Upload one or more Excel files to each is archived into its UC Volume (never deleted; the same
+filename replaces its own archived copy) to cleaned/derived per the ingestion guide to rows APPENDED to the target
 bronze table.
 
 What it records: every write is written to .run_manifest.json (run_manifest.py) so Part 2 can detect
@@ -42,7 +42,7 @@ from ui_theme import inject_css  # noqa: E402
 
 inject_css()
 sidebar(
-    "Service 1 · Files → Databricks",
+    "Service 1 · Files to Databricks",
     [
         "Upload the new Excel sheet(s).",
         "Check the routing plan (table + write mode).",
@@ -51,10 +51,10 @@ sidebar(
     ],
 )
 title(
-    "Files →",
+    "Files to",
     "Databricks",
-    "Excel → UC Volume archive → clean &amp; derive the missing columns → <b>append</b> rows to the "
-    "bronze table → refresh Genie + dashboards. Archived files are never deleted.",
+    "Excel to UC Volume archive to clean &amp; derive the missing columns to <b>append</b> rows to the "
+    "bronze table to refresh Genie + dashboards. Archived files are never deleted.",
 )
 
 st.session_state.setdefault("excel_plans", None)
@@ -79,7 +79,7 @@ st.caption("Community, trainings, events, guild, revenue… — multiple files a
 # course id appearing is exactly when a load would silently go to the wrong platform's table.
 st.markdown(
     "<div class='small-note'>Raw LMS exports are recognised by their <b>id prefix</b>: "
-    "<code>100200_…</code> → <b>Beacon</b>, <code>300400_…</code> → <b>Atlas</b>. "
+    "<code>100200_…</code> to <b>Beacon</b>, <code>300400_…</code> to <b>Atlas</b>. "
     "Both platforms name their files <code>…_export_eLearning…</code>, so the id is the only thing "
     "that tells them apart — keep it in the filename. <code>Teil</code>/<code>Deutsch</code> marks "
     "the German version. The <code>YYYYMMDD</code> in the name is the <b>export date</b>, not the "
@@ -138,12 +138,12 @@ if excel_files:
         bits = []
         for n, m in inferred.items():
             if m:
-                bits.append(f"<code>{html.escape(n)}</code> → <b>{m}</b> (from the name)")
+                bits.append(f"<code>{html.escape(n)}</code> to <b>{m}</b> (from the name)")
             else:
                 stamp = export_timestamp_month(n)
                 why = (f" — its <code>{stamp.replace('.', '')}…</code> is the <i>export date</i>, "
                        "not the period" if stamp else "")
-                bits.append(f"<code>{html.escape(n)}</code> → <b>{month_override}</b>{why}")
+                bits.append(f"<code>{html.escape(n)}</code> to <b>{month_override}</b>{why}")
         st.markdown(f"<div class='small-note'>{' · '.join(bits)}</div>", unsafe_allow_html=True)
 
     # Re-running a month REPLACES it. That is what makes a re-run safe, and also what destroys a
@@ -199,7 +199,7 @@ if excel_files:
     if len(plans) > 1:
         st.markdown(
             "<div class='small-note'>Load order (enrichment sources first): "
-            + " → ".join(f"<code>{html.escape(p.route.table)}</code>" if p.route
+            + " to ".join(f"<code>{html.escape(p.route.table)}</code>" if p.route
                          else f"<code>{html.escape(p.filename)}</code>" for _, p in plans)
             + "</div>",
             unsafe_allow_html=True,
@@ -214,12 +214,12 @@ if excel_files:
         else:
             target = plan.full_table or "— (no matching table rule)"
         final_rows = len(prepared_frames[plan_pos]) if plan.route else plan.rows_in
-        rows = f"{plan.rows_in} → {final_rows}" if plan.route else str(plan.rows_in)
+        rows = f"{plan.rows_in} to {final_rows}" if plan.route else str(plan.rows_in)
         body = (
             f"<div class='plan-box'><b>{html.escape(plan.filename)}</b> "
             f"<span class='mode-tag'>{mode}</span><br>"
             f"🎯 <b>{html.escape(target)}</b><br>"
-            f"🗄️ archive → <code>{html.escape(plan.volume_target or '—')}</code><br>"
+            f"🗄️ archive to <code>{html.escape(plan.volume_target or '—')}</code><br>"
             f"🔢 rows: {rows}"
             + (f" &nbsp;·&nbsp; 🗓️ {plan.reporting_month}" if plan.reporting_month else "")
         )
@@ -360,7 +360,7 @@ if run and plans:
                         continue
                     step(
                         0.05 + 0.90 * (i - 1) / total,
-                        f"Writing {plan.filename} → {plan.route.table} ({plan.route.mode.value})…",
+                        f"Writing {plan.filename} to {plan.route.table} ({plan.route.mode.value})…",
                     )
                     facts: dict = {}
                     if email_filled.get(i - 1):

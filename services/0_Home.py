@@ -28,7 +28,7 @@ sidebar(
     "What you can do",
     [
         "Full Monthly Run — both services in one click.",
-        "Files → Databricks — upload the new sheets.",
+        "Files to Databricks — upload the new sheets.",
         "Presentation Update — refresh dashboards + deck.",
         "Reports & Summaries — download what changed.",
         "Links to SharePoint, dashboards and Genie.",
@@ -40,7 +40,7 @@ section_open(1, "Pick what you want to do — click a card")
 c1, c2 = st.columns(2)
 with c1:
     card_link(
-        "load", "SERVICE 1", "📥 Files → Databricks",
+        "load", "SERVICE 1", "📥 Files to Databricks",
         [
             "Upload one or more Excel sheets",
             "Raw file archived into its UC Volume folder — <b>never deleted</b>",

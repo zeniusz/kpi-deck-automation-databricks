@@ -81,7 +81,7 @@ def existing_periods_note(files: list[tuple[str, str | None]]) -> str | None:
             )
         else:
             rows.append(
-                f"<code>{html.escape(table)}</code> → {html.escape(str(month or '—'))} is "
+                f"<code>{html.escape(table)}</code> to {html.escape(str(month or '—'))} is "
                 f"<b>new</b>, added alongside: {listed}."
             )
     if not rows:
