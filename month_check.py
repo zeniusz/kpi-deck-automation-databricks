@@ -2,7 +2,7 @@
 
 Why this exists: re-running a month deliberately REPLACES it, which is what makes a re-run safe — and
 also what destroys a snapshot if the month is wrong. The guide has a section titled
-"⚠️ CRITICAL: Lakehouse Guild — Reporting_Month Rules" written precisely because a June snapshot was
+"Warning: CRITICAL: Lakehouse Guild — Reporting_Month Rules" written precisely because a June snapshot was
 uploaded tagged `2026.08`, which wiped the real August rows and left the dashboard's month filter with
 a single misleading value. Its own checklist says to verify with:
 
@@ -74,7 +74,7 @@ def existing_periods_note(files: list[tuple[str, str | None]]) -> str | None:
         listed = ", ".join(f"{m} ({n:,})" for m, n in sorted(counts.items())[-6:])
         if month and month in counts:
             rows.append(
-                f"⚠️ <code>{html.escape(table)}</code> already holds <b>{counts[month]:,} rows for "
+                f"Warning: <code>{html.escape(table)}</code> already holds <b>{counts[month]:,} rows for "
                 f"{html.escape(month)}</b> — loading will <b>REPLACE</b> them. Correct if you are "
                 f"re-running that period; wrong month = that snapshot is lost. Months present: "
                 f"{listed}."

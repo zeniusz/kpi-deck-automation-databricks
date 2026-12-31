@@ -62,7 +62,7 @@ def render(st) -> None:
 
     # ── Presentations ───────────────────────────────────────────────────────────────────────────
     zone_open(
-        "📁 Presentations",
+        "Presentations",
         "Where the finished decks are stored. The app also writes each refreshed deck to "
         f"<code>{LOCAL_HANDOFF_LABEL}</code> — copy it into the library below.",
     )
@@ -70,7 +70,7 @@ def render(st) -> None:
     zone_close()
 
     # ── Dashboards ──────────────────────────────────────────────────────────────────────────────
-    zone_open("📊 Dashboards", "The sources the deck's charts are captured from.")
+    zone_open("Dashboards", "The sources the deck's charts are captured from.")
     cols = st.columns(2)
     for i, (name, url) in enumerate(DASHBOARDS.items()):
         with cols[i % 2]:
@@ -78,14 +78,14 @@ def render(st) -> None:
     zone_close()
 
     # ── Genie ───────────────────────────────────────────────────────────────────────────────────
-    zone_open("💬 Genie space", "Ask questions in natural language against these tables.")
+    zone_open("Genie space", "Ask questions in natural language against these tables.")
     for name, url in GENIE_SPACES.items():
         st.link_button(name, url, use_container_width=True)
     zone_close()
 
     # ── Databricks data ─────────────────────────────────────────────────────────────────────────
     zone_open(
-        "🗄️ Databricks data",
+        "Databricks data",
         f"Raw source files are archived under <code>{VOLUMES_ROOT}</code> — "
         "this app never deletes them.",
     )

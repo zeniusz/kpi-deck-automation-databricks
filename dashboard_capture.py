@@ -217,7 +217,7 @@ def refresh_dashboard_caches(dashboards: dict[str, str]) -> list[str]:
     if not dashboards:
         return []
     if not DEFAULT_SESSION_PATH.exists():
-        return ["⚠ Dashboard cache refresh skipped: saved Databricks browser session is missing."]
+        return ["Warning: Dashboard cache refresh skipped: saved Databricks browser session is missing."]
     lines: list[str] = []
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True, args=LAUNCH_ARGS)
@@ -233,7 +233,7 @@ def refresh_dashboard_caches(dashboards: dict[str, str]) -> list[str]:
                 lines.append(
                     f"Refreshed published dashboard cache across {refreshed} sheet(s): {key}."
                     if refreshed
-                    else f"⚠ Could not trigger published dashboard cache refresh: {key}."
+                    else f"Warning: Could not trigger published dashboard cache refresh: {key}."
                 )
         finally:
             browser.close()

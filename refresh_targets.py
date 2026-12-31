@@ -139,7 +139,7 @@ def refresh_genie_tables(connection, spaces: list[str] | None = None) -> Refresh
                     rep.tables_checked += 1
                     rep.lines.append(f"{space}: `{table}` — {n:,} rows.")
                 except Exception as exc:  # noqa: BLE001
-                    rep.lines.append(f"⚠ {space}: `{table}` unreadable ({str(exc)[:70]}).")
+                    rep.lines.append(f"Warning: {space}: `{table}` unreadable ({str(exc)[:70]}).")
     finally:
         cur.close()
     return rep
@@ -211,7 +211,7 @@ def rebuild_completions(connection, period: str, replace_period: bool = True) ->
                 f"table(s) — {n:,} rows (other reporting months preserved)."
             )
     except Exception as exc:  # noqa: BLE001 — reported, never crashes the run
-        rep.lines.append(f"⚠ Could not rebuild the unified completions tables ({str(exc)[:120]}).")
+        rep.lines.append(f"Warning: Could not rebuild the unified completions tables ({str(exc)[:120]}).")
     finally:
         cur.close()
     return rep
@@ -559,7 +559,7 @@ def update_learning_dashboard_sources(connection) -> list[str]:
             source = dataset.get("config", {}).get("source", "")
             marker = "\n)\nSELECT\n  platform,"
             if marker not in source:
-                return ["⚠ Learning dashboard source has an unexpected shape; left unchanged."]
+                return ["Warning: Learning dashboard source has an unexpected shape; left unchanged."]
             rebuilt_source = raw + marker + source.split(marker, 1)[1]
             dataset["config"]["source"] = _allow_learning_month_history(rebuilt_source)
             changed = True
@@ -592,7 +592,7 @@ def update_learning_dashboard_sources(connection) -> list[str]:
     if _set_learning_month_defaults(model, latest_month):
         changed = True
     if not changed:
-        return ["⚠ Learning dashboard datasets were not found; draft left unchanged."]
+        return ["Warning: Learning dashboard datasets were not found; draft left unchanged."]
     # Databricks can retain the compiled semantic cache under an existing dataset identity even
     # after its SQL source changes. Migrate the original June-only identity once and rewrite every
     # widget's exact datasetName binding. The stable `_monthly` identity is reused on later runs.
@@ -660,7 +660,7 @@ def enrich_guild(connection, period: str) -> RefreshReport:
         cols = {r[0].lower() for r in cur.fetchall() if r[0] and not r[0].startswith("#")}
         email_col = next((c for c in ("email", "user") if c in cols), None)
         if not email_col:
-            rep.lines.append("⚠ Guild has no email/User column — cannot compute the derived columns.")
+            rep.lines.append("Warning: Guild has no email/User column — cannot compute the derived columns.")
             return rep
         for col, typ in (("Is_Community_Registered", "INT"), ("Events_Attended", "INT")):
             if col.lower() not in cols:
@@ -740,7 +740,7 @@ def enrich_guild(connection, period: str) -> RefreshReport:
         connection.commit()
         rep.tables_checked += 1
     except Exception as exc:  # noqa: BLE001 — reported, never crashes the run
-        rep.lines.append(f"⚠ Guild enrichment failed ({str(exc)[:140]}).")
+        rep.lines.append(f"Warning: Guild enrichment failed ({str(exc)[:140]}).")
     finally:
         cur.close()
     return rep
@@ -1140,7 +1140,7 @@ def _ensure_daily_refresh_schedule(workspace, dashboard_id: str) -> str | None:
     try:
         existing = list(workspace.lakeview.list_schedules(dashboard_id))
     except Exception as exc:  # noqa: BLE001
-        return f"⚠ Could not check refresh schedules ({str(exc)[:140]})."
+        return f"Warning: Could not check refresh schedules ({str(exc)[:140]})."
     if existing:
         return None
     try:
@@ -1155,7 +1155,7 @@ def _ensure_daily_refresh_schedule(workspace, dashboard_id: str) -> str | None:
         )
         return "Added a daily 06:00 refresh schedule (Databricks-native, no browser session needed)."
     except Exception as exc:  # noqa: BLE001
-        return f"⚠ Could not create refresh schedule ({str(exc)[:140]})."
+        return f"Warning: Could not create refresh schedule ({str(exc)[:140]})."
 
 
 def publish_related_dashboards(
@@ -1208,7 +1208,7 @@ def publish_related_dashboards(
         url = DATABRICKS_DASHBOARDS.get(key, "")
         match = re.search(r"/dashboardsv3/([^/]+)/", url)
         if not match:
-            lines.append(f"⚠ Dashboard '{key}' has no valid configured ID; not published.")
+            lines.append(f"Warning: Dashboard '{key}' has no valid configured ID; not published.")
             continue
         try:
             if key == "community":
@@ -1233,13 +1233,13 @@ def publish_related_dashboards(
                 lines.append(schedule_note)
             published_urls[key] = url
         except Exception as exc:  # noqa: BLE001 — report one failure but continue the run
-            lines.append(f"⚠ Could not publish dashboard '{key}' ({str(exc)[:140]}).")
+            lines.append(f"Warning: Could not publish dashboard '{key}' ({str(exc)[:140]}).")
     if published_urls and refresh_caches:
         try:
             from dashboard_capture import refresh_dashboard_caches
             lines.extend(refresh_dashboard_caches(published_urls))
         except Exception as exc:  # noqa: BLE001
-            lines.append(f"⚠ Could not refresh published dashboard caches ({str(exc)[:140]}).")
+            lines.append(f"Warning: Could not refresh published dashboard caches ({str(exc)[:140]}).")
     return lines
 
 
@@ -1255,7 +1255,7 @@ def refresh_all(connection, dashboard: str = "learnings",
     rep.warmed = warm_warehouse(connection)
     rep.lines.append(
         "SQL warehouse is running — dashboard capture won't wait on a cold start."
-        if rep.warmed else "⚠ Could not warm the SQL warehouse; the first capture may be slow."
+        if rep.warmed else "Warning: Could not warm the SQL warehouse; the first capture may be slow."
     )
 
     # Stamp the metadata BEFORE reporting row counts, so the numbers reflect the new period.
@@ -1282,7 +1282,7 @@ def refresh_all(connection, dashboard: str = "learnings",
         try:
             rep.lines.extend(update_learning_dashboard_sources(connection))
         except Exception as exc:  # noqa: BLE001
-            rep.lines.append(f"⚠ Could not update Learning dashboard sources ({str(exc)[:140]}).")
+            rep.lines.append(f"Warning: Could not update Learning dashboard sources ({str(exc)[:140]}).")
 
     if loaded_tables:
         rep.lines.extend(publish_related_dashboards(loaded_tables))
@@ -1291,14 +1291,14 @@ def refresh_all(connection, dashboard: str = "learnings",
         try:
             rep.lines.extend(publish_related_dashboards({"atlas_training_completions"}))
         except Exception as exc:  # noqa: BLE001
-            rep.lines.append(f"⚠ Could not publish learnings dashboard ({str(exc)[:140]}).")
+            rep.lines.append(f"Warning: Could not publish learnings dashboard ({str(exc)[:140]}).")
 
     try:
         all_tables, newest = check_union_coverage(connection, dashboard)
         if newest:
             rep.stale_unions = newest
             rep.lines.append(
-                f"⚠ The '{dashboard}' dashboard UNIONs period tables BY NAME. Newest period has "
+                f"Warning: The '{dashboard}' dashboard UNIONs period tables BY NAME. Newest period has "
                 f"{len(newest)} table(s): {', '.join(newest[:4])}"
                 + ("…" if len(newest) > 4 else "")
                 + " — confirm they are in the dashboard's query, it will not auto-discover them."

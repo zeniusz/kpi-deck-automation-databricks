@@ -501,7 +501,7 @@ def _clean_listing(df: pd.DataFrame, period: str | None,
     out = df.copy()
     email = find_email_column(out)
     if email is None:
-        return out, [f"⚠ {label}: no email column recognised — Country/Company cannot be derived "
+        return out, [f"Warning: {label}: no email column recognised — Country/Company cannot be derived "
                      "and duplicates cannot be removed. Check the export's headers."]
     warnings.append(f"{label}: using `{email}` as the email column.")
     missing_email = int(out[email].isna().sum() + (out[email].notna() &
@@ -712,7 +712,7 @@ def align_to_table_schema(df: pd.DataFrame, table: str,
         )
     if dropped:
         notes.append(
-            f"⚠ {len(dropped)} column(s) in the file have no counterpart in `{table}` and were "
+            f"Warning: {len(dropped)} column(s) in the file have no counterpart in `{table}` and were "
             f"dropped: {', '.join(str(d)[:40] for d in dropped[:4])}"
             + ("…" if len(dropped) > 4 else "")
             + ". If the form gained a question, the table needs the column adding first."
@@ -914,13 +914,13 @@ def _fill_country_generic(df: pd.DataFrame, german: bool = False,
             reason = ("this export has no bracket country code in `%s` and no email column"
                       % company) if company else "no company or email column was recognised"
             warnings.append(
-                f"⚠ All {n_default} of those are the **{DEFAULT_COUNTRY} default**, not a real "
+                f"Warning: All {n_default} of those are the **{DEFAULT_COUNTRY} default**, not a real "
                 f"lookup ({reason}). Fine if the course was single-country — otherwise the country "
                 "for this file is unknown, so treat a per-country split of it as unreliable."
             )
         if company is None and email is None:
             warnings.append(
-                "⚠ No company or email column recognised, so every row defaulted to the default country — "
+                "Warning: No company or email column recognised, so every row defaulted to the default country — "
                 "check the source file's headers."
             )
 
@@ -1176,7 +1176,7 @@ def this_month() -> str:
 def previous_month() -> str:
     """LAST month as YYYY.MM — the safe default for a snapshot export.
 
-    GUIDE (⚠️ CRITICAL: Guild Reporting_Month Rules): the month must be the DATA PERIOD, not today's
+    GUIDE (Warning: CRITICAL: Guild Reporting_Month Rules): the month must be the DATA PERIOD, not today's
     calendar month. The guide exists because someone tagged a June snapshot as `2026.08` and destroyed
     the history. A snapshot you upload is nearly always for a period that has CLOSED, so defaulting to
     the current month is the one default guaranteed to reproduce that mistake.
@@ -1469,8 +1469,8 @@ def execute_write(plan: IngestionPlan, file_path: str | Path, connection,
                 if result is not None:
                     result["archive_ok"] = False
                 logger.exception("Volume archive failed for %s", plan.filename)
-                log.append(f"⚠ Volume archive failed ({str(exc)[:120]}).")
-        log.append(f"⛔ No table write for {plan.filename} — {plan.route.note}")
+                log.append(f"Warning: Volume archive failed ({str(exc)[:120]}).")
+        log.append(f"Blocked: No table write for {plan.filename} — {plan.route.note}")
         if result is not None:
             result.update(filename=plan.filename, table="", mode=plan.route.mode.value,
                           reporting_month=plan.reporting_month, rows=0, bulk=False,
@@ -1506,14 +1506,14 @@ def execute_write(plan: IngestionPlan, file_path: str | Path, connection,
             if result is not None:
                 result["archive_ok"] = False
             logger.exception("Volume archive failed for %s", plan.filename)
-            log.append(f"⚠ Volume archive failed ({str(exc)[:120]}) — continuing with table write.")
+            log.append(f"Warning: Volume archive failed ({str(exc)[:120]}) — continuing with table write.")
 
     # ── F3: cumulative sources are NOT written here (user decision: append only the snapshot
     # tables). The file is archived above; the table stays the notebooks' job so we can never
     # duplicate a cumulative export or overwrite history.
     if plan.route.table in CUMULATIVE_MANUAL:
         log.append(
-            f"⛔ Skipped the table write for {table} — {CUMULATIVE_MANUAL[plan.route.table]}"
+            f"Blocked: Skipped the table write for {table} — {CUMULATIVE_MANUAL[plan.route.table]}"
         )
         if result is not None:
             result["rows"] = 0
@@ -1697,7 +1697,7 @@ def execute_write(plan: IngestionPlan, file_path: str | Path, connection,
                 if result is not None:
                     result["bulk"] = True
             except Exception as exc:  # noqa: BLE001
-                log.append(f"⚠ Bulk load failed ({str(exc)[:100]}) — falling back to batched INSERT.")
+                log.append(f"Warning: Bulk load failed ({str(exc)[:100]}) — falling back to batched INSERT.")
 
         if not used_bulk:
             rows = [tuple(None if pd.isna(v) else v for v in r) for r in df.itertuples(index=False)]
@@ -1758,16 +1758,16 @@ def _bulk_load_parquet(plan: IngestionPlan, df, cur, table: str, cols: str, log:
 def explain_plan(plan: IngestionPlan) -> str:
     """Human-readable summary of what WOULD happen (dry run)."""
     if not plan.route:
-        return f"❌ {plan.filename}: no matching table rule."
+        return f"Error: {plan.filename}: no matching table rule."
     lines = [
-        f"📄 File: {plan.filename}",
-        f"🎯 Target table: {plan.full_table}",
-        f"✍️  Write mode: {plan.route.mode.value.upper()}",
-        f"🗄️  Archive to Volume: {plan.volume_target}",
-        f"🔢 Rows: {plan.rows_in} in → {plan.rows_out} after cleaning",
+        f"File: {plan.filename}",
+        f"Target table: {plan.full_table}",
+        f"Write mode: {plan.route.mode.value.upper()}",
+        f"Archive to Volume: {plan.volume_target}",
+        f"Rows: {plan.rows_in} in → {plan.rows_out} after cleaning",
     ]
     if plan.reporting_month:
-        lines.append(f"🗓️  Reporting month: {plan.reporting_month}")
+        lines.append(f"Reporting month: {plan.reporting_month}")
     if plan.route.note:
         lines.append(f"ℹ️  {plan.route.note}")
     for w in plan.warnings:

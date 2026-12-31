@@ -353,7 +353,7 @@ def render_ask_widget(key: str = "dock") -> None:
                 st.session_state.ask_big = not grown
                 st.rerun()
         with h3:
-            if st.button("🗑", key=f"ask_clear_{key}", help="Clear the conversation"):
+            if st.button(":material/delete:", key=f"ask_clear_{key}", help="Clear the conversation"):
                 st.session_state.ask_log = []
                 st.session_state.ask_conv = None
                 st.session_state.ask_inflight = None
