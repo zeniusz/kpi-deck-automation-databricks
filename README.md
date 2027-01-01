@@ -155,7 +155,7 @@ the cover.
 ![Before and after: month labels](docs/screenshots/31_deck_before_after_labels.png)
 <sub>Test refresh with synthetic values on the showcase deck.</sub>
 
-![Presentation Update page](docs/screenshots/03_presentation_update.png)
+![Update the presentation page](docs/screenshots/03_presentation_update.png)
 
 ### The showcase deck
 `templates/Analytics_KPIs_showcase_tagged.pptx` is a 25-slide, dark-theme deck with the structure of a real
@@ -209,7 +209,7 @@ Python 3.11+ is required (`tomllib`). Without Databricks you can:
   spec, click *Tag the deck*.
 * **Ask the Data**: try "What tables are there?" or "Is my data safe?".
 
-**Presentation Update** and **Full Monthly Run** always read KPI values from Databricks, so they need a
+**Update the presentation** and **Full monthly run** always read KPI values from Databricks, so they need a
 configured workspace. Regenerate the demo assets with `python demo_data/build_demo_assets.py`.
 
 ## Configuration
@@ -237,5 +237,5 @@ The feature audit and the list of fixes made during the cleanup are in
 [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md); module map in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ### Other screens
-[Overview](docs/screenshots/01_overview.png) · [Full Monthly Run](docs/screenshots/04_full_run.png) ·
+[Overview](docs/screenshots/01_overview.png) · [Full monthly run](docs/screenshots/04_full_run.png) ·
 [Reports & Summaries](docs/screenshots/07_reports.png). Diagram sources: `docs/diagrams/diagrams.html`.

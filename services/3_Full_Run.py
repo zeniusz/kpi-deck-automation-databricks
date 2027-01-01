@@ -60,32 +60,14 @@ from ui_theme import (  # noqa: E402
     OUTPUT_DIR,
     SHAREPOINT_DIR,
     deck_tags,
-    file_row,
     inject_css,
     progress_ui,
-    section_close,
     section_open,
-    sidebar,
     title,
 )
 
 inject_css()
-sidebar(
-    "Full run · both services",
-    [
-        "Upload the Excel sheet(s) + the tagged deck.",
-        "Load into Databricks (archive to clean to append).",
-        "Refresh Genie + dashboards.",
-        "Capture the visuals and update the deck.",
-        "Download the deck + the change summary.",
-    ],
-)
-title(
-    "Full",
-    "Monthly Run",
-    "Both services in one click, in the right order: load the new sheets, then rebuild the deck "
-    "from the data that just landed.",
-)
+title("Full monthly run")
 
 for key in ("fr_output", "fr_name", "fr_stats", "fr_paths", "fr_summary"):
     st.session_state.setdefault(key, None)
@@ -95,18 +77,13 @@ for key in ("fr_output", "fr_name", "fr_stats", "fr_paths", "fr_summary"):
 section_open(1, "Upload the new sheets and the deck")
 u1, u2 = st.columns(2)
 with u1:
-    st.caption("New Excel sheet(s) — leave empty to only refresh the deck")
+    st.caption("Excel files (empty: only refresh the deck)")
     excel_files = st.file_uploader(
         "XLSX", type=["xlsx", "xls"], accept_multiple_files=True, label_visibility="collapsed"
     )
-    for xf in excel_files or []:
-        file_row("📊", xf.name, f"{xf.size/1024:.0f} KB · ready")
 with u2:
-    st.caption("The tagged template deck (.pptx) — leave empty to only load data")
+    st.caption("Tagged PowerPoint (empty: only load data)")
     uploaded = st.file_uploader("PPTX", type=["pptx"], label_visibility="collapsed")
-    if uploaded:
-        file_row("📄", uploaded.name, f"{uploaded.size/1024/1024:.1f} MB · ready")
-section_close()
 
 
 # ── Step 2: Plans + options ─────────────────────────────────────────────────────────────────────
@@ -123,7 +100,7 @@ if excel_files:
     found = sorted({m for m in (infer_reporting_month(x.name) for x in excel_files) if m})
     if needs_month:
         st.markdown(
-            "<div class='small-note'>⚠️ <b>No reporting month in the filename</b> for "
+            "<div class='small-note'><b>No reporting month in the filename</b> for "
             f"<code>{html.escape(', '.join(needs_month))}</code> — pick the period these rows "
             "belong to. Files that carry their own month keep it.</div>",
             unsafe_allow_html=True,
@@ -148,9 +125,9 @@ if excel_files:
         st.markdown(
             f"<div class='plan-box'><b>{html.escape(plan.filename)}</b> "
             f"<span class='mode-tag'>{mode}</span><br>"
-            f"🎯 {html.escape(plan.full_table or ('— archived to the Volume only' if plan.route and plan.route.mode.value == 'archive_only' else '— no matching rule'))}"
-            + (f" &nbsp;·&nbsp; 🗓️ {plan.reporting_month}" if plan.reporting_month else "")
-            + f"<br>🔢 {plan.rows_in} to {final_rows} rows"
+            f"{html.escape(plan.full_table or ('— archived to the Volume only' if plan.route and plan.route.mode.value == 'archive_only' else '— no matching rule'))}"
+            + (f" &nbsp;·&nbsp; {plan.reporting_month}" if plan.reporting_month else "")
+            + f"<br>{plan.rows_in} to {final_rows} rows"
             + (f"<br><span class='small-note'>• {cross_note} additional cross-file duplicate(s) "
                "removed by email.</span>" if cross_note else "")
             + ("<br><span class='small-note'>• File-preview rows are not the member KPI. The write "
@@ -168,13 +145,13 @@ if uploaded:
         deck_chart_keys = set(deck_tags(uploaded.getvalue(), "chart"))
         if n_kpi + len(deck_chart_keys) == 0:
             st.error(
-                "⚠ This deck has **no `kpi:` / `chart:` tags** — nothing would be updated. "
+                "This deck has **no `kpi:` / `chart:` tags** — nothing would be updated. "
                 "Upload the **tagged** template."
             )
         else:
             matched = len(deck_chart_keys & set(DASHBOARD_TILES))
             st.markdown(
-                f"<div class='small-note ok'>✔ Deck has {n_kpi} KPI and "
+                f"<div class='small-note ok'>Deck has {n_kpi} KPI and "
                 f"{len(deck_chart_keys)} chart tag(s) — {matched} map to a dashboard tile.</div>",
                 unsafe_allow_html=True,
             )
@@ -200,7 +177,7 @@ if use_screenshots:
         render(res.get("message", ""))
     lc1, lc2 = st.columns([1.1, 2.9])
     with lc1:
-        if st.button("🔐 Sign in to Databricks", use_container_width=True):
+        if st.button("Sign in to Databricks", use_container_width=True):
             ok, msg = launch_login()
             (st.info if ok else st.error)(msg)
         if st.button("✓ Check session", use_container_width=True):
@@ -213,17 +190,15 @@ if use_screenshots:
             f"<div class='small-note'><span class='{tone}'>●</span> {html.escape(sess.message)}</div>",
             unsafe_allow_html=True,
         )
-section_close()
 
 
 # ── Step 3: Run everything ──────────────────────────────────────────────────────────────────────
 section_open(3, "Run the full monthly job")
 can_run = bool(plans or uploaded)
-run = st.button("▶ Run everything", type="primary", disabled=not can_run,
+run = st.button("Run everything", type="primary", disabled=not can_run,
                 use_container_width=True)
 if not can_run:
     st.caption("Upload at least an Excel sheet or a deck to enable the run.")
-section_close()
 
 if run:
     step, log_ok, done = progress_ui()
@@ -398,7 +373,7 @@ if run:
     except SessionMissingError as exc:
         st.error(
             f"Databricks sign-in required for screenshots: {exc}\n\n"
-            "Use **🔐 Sign in to Databricks** above, or turn off Dashboard screenshots."
+            "Use **Sign in to Databricks** above, or turn off Dashboard screenshots."
         )
     except Exception as exc:  # noqa: BLE001
         st.error(f"Full run failed: {exc}")
@@ -450,14 +425,13 @@ if st.session_state.fr_stats or st.session_state.fr_summary:
             st.markdown(f"<div class='small-note'>• {html.escape(m.phrase())}</div>",
                         unsafe_allow_html=True)
         for n in summary.notes[:6]:
-            st.markdown(f"<div class='small-note'>★ {html.escape(n)}</div>",
+            st.markdown(f"<div class='small-note'>{html.escape(n)}</div>",
                         unsafe_allow_html=True)
-    st.link_button(f"📁 Upload the deck to {links.SHAREPOINT_LABEL}", links.SHAREPOINT_DECKS,
+    st.link_button(f"Upload the deck to {links.SHAREPOINT_LABEL}", links.SHAREPOINT_DECKS,
                    use_container_width=True)
     paths = st.session_state.fr_paths or {}
     if paths:
         st.code("\n".join(f"{k.title():11} {v}" for k, v in paths.items()))
-    section_close()
 
 
 # ── Floating "Ask the data" bubble, bottom-right on every page ──────────────────────────────

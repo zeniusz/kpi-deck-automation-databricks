@@ -24,8 +24,8 @@ from __future__ import annotations
 import streamlit as st
 
 st.set_page_config(
-    page_title="Analytics KPI Self-Service", page_icon=":material/bar_chart:", layout="wide",
-    initial_sidebar_state="expanded",
+    page_title="Monthly KPI update", page_icon=":material/bar_chart:", layout="wide",
+    initial_sidebar_state="auto",
 )
 
 # Explicit url_path keeps the slugs clean and ASCII — the auto-generated ones came out as
@@ -33,22 +33,14 @@ st.set_page_config(
 # The default page is always served at "/" and its url_path is IGNORED — setting one here made
 # /overview look like a valid route when it actually rendered Streamlit's "Page not found" dialog.
 home = st.Page("services/0_Home.py", title="Overview", icon=":material/home:", default=True)
-load = st.Page("services/1_Load_to_Databricks.py", title="Files to Databricks", icon=":material/upload:",
+load = st.Page("services/1_Load_to_Databricks.py", title="Load files", icon=":material/upload:",
                url_path="load")
-deck = st.Page("services/2_Update_Presentation.py", title="Presentation Update", icon=":material/slideshow:",
+deck = st.Page("services/2_Update_Presentation.py", title="Update presentation", icon=":material/slideshow:",
                url_path="presentation")
-full = st.Page("services/3_Full_Run.py", title="Full Monthly Run", icon=":material/play_arrow:", url_path="full-run")
-templ = st.Page("services/6_Template_Tagging.py", title="Template Tagging (beta)", icon=":material/sell:", url_path="tagging")
-reports = st.Page("services/4_Reports.py", title="Reports & Summaries", icon=":material/description:",
+full = st.Page("services/3_Full_Run.py", title="Full monthly run", icon=":material/play_arrow:", url_path="full-run")
+templ = st.Page("services/6_Template_Tagging.py", title="Tag a template", icon=":material/sell:", url_path="tagging")
+reports = st.Page("services/4_Reports.py", title="Reports", icon=":material/description:",
                   url_path="reports")
-chat = st.Page("services/5_Ask_the_Data.py", title="Ask the Data", icon=":material/chat:", url_path="ask")
+chat = st.Page("services/5_Ask_the_Data.py", title="Ask the data", icon=":material/chat:", url_path="ask")
 
-st.navigation(
-    {
-        "Overview": [home],
-        "Run everything": [full],
-        "Individual services": [load, deck],
-        "Templates": [templ],
-        "Reporting": [reports, chat],
-    }
-).run()
+st.navigation([home, full, load, deck, templ, reports, chat]).run()

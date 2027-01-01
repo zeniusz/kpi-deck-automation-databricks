@@ -52,31 +52,14 @@ from ui_theme import (  # noqa: E402
     SHAREPOINT_DIR,
     inject_css,
     deck_tags,
-    file_row,
     fmt_preview,
     progress_ui,
-    section_close,
     section_open,
-    sidebar,
     title,
 )
 
 inject_css()
-sidebar(
-    "Service 2 · Presentation Update",
-    [
-        "Check what new data landed.",
-        "Upload the tagged template deck.",
-        "Refresh dashboards + capture the visuals.",
-        "Update the deck and download it.",
-    ],
-)
-title(
-    "Presentation",
-    "Update",
-    "Detects new data in Databricks to refreshes the dashboards to updates the tagged template's "
-    "numbers and chart images. Everything else in the deck is left exactly as it is.",
-)
+title("Update the presentation")
 
 for key in ("output_bytes", "output_name", "stats", "saved_paths", "preview_values", "summary"):
     st.session_state.setdefault(key, None)
@@ -133,7 +116,7 @@ if check_live:
             )
         rc1, rc2 = st.columns([1.1, 2.9])
         with rc1:
-            if st.button("🔄 Refresh now", use_container_width=True):
+            if st.button("Refresh now", use_container_width=True):
                 _cached_table_state.clear()
                 st.rerun()
         with rc2:
@@ -146,54 +129,43 @@ if check_live:
             )
     except Exception as exc:  # noqa: BLE001 — detection is optional, never fatal
         st.warning(f"Could not read Databricks ({exc}). You can still refresh the deck.")
-section_close()
 
 
 # ── Step 2: Upload the tagged template ──────────────────────────────────────────────────────────
 section_open(2, "Upload the tagged template deck")
-st.caption("Last month's deck / the tagged template (.pptx)")
 uploaded = st.file_uploader("PPTX", type=["pptx"], label_visibility="collapsed")
 deck_chart_keys: set[str] = set()
 if uploaded:
-    file_row("📄", uploaded.name, f"{uploaded.size/1024/1024:.1f} MB · ready")
     try:
         kpi_keys = deck_tags(uploaded.getvalue(), "kpi")
         deck_chart_keys = set(deck_tags(uploaded.getvalue(), "chart"))
         n_tags = len(kpi_keys) + len(deck_chart_keys)
         if n_tags == 0:
             st.error(
-                "⚠ This deck has **no `kpi:` / `chart:` tags**, so nothing would be updated. "
+                "This deck has **no `kpi:` / `chart:` tags**, so nothing would be updated. "
                 "Upload the **tagged** template (e.g. `Revenue_template_tagged.pptx`), not the "
                 "plain design file."
             )
         else:
             matched = sorted(deck_chart_keys & set(DASHBOARD_TILES))
             st.markdown(
-                f"<div class='small-note ok'>✔ {n_tags} tagged placeholder(s): "
+                f"<div class='small-note ok'>{n_tags} tagged placeholder(s): "
                 f"{len(kpi_keys)} KPI, {len(deck_chart_keys)} chart "
                 f"— {len(matched)} chart(s) map to a dashboard tile.</div>",
                 unsafe_allow_html=True,
             )
     except Exception as exc:  # noqa: BLE001
         st.warning(f"Could not inspect the deck: {exc}")
-section_close()
 
 
 # ── Step 3: Refresh options ─────────────────────────────────────────────────────────────────────
 section_open(3, "Refresh dashboards &amp; update the deck")
-rc2, rc3 = st.columns([1.2, 2])
-with rc2:
+with st.container():
     use_screenshots = st.toggle(
         "Dashboard screenshots",
         value=False,
         help="Insert the exact Databricks tile images (auto-filtered to the newest month) instead "
         "of locally drawn charts. Sign in below — no terminal needed.",
-    )
-with rc3:
-    st.markdown(
-        "<div class='small-note'>Output month: <b>automatically detected from Databricks</b> · "
-        f"images saved under <code>charts/output</code>.</div>",
-        unsafe_allow_html=True,
     )
 
 # Screenshots need a saved Databricks browser session. Handle that IN THE APP — no terminal.
@@ -208,7 +180,7 @@ if use_screenshots:
         render(res.get("message", ""))
     lc1, lc2 = st.columns([1.1, 2.9])
     with lc1:
-        if st.button("🔐 Sign in to Databricks", use_container_width=True):
+        if st.button("Sign in to Databricks", use_container_width=True):
             ok, msg = launch_login()
             (st.info if ok else st.error)(msg)
             st.caption("Finish signing in, then press **Check session** — it saves itself.")
@@ -226,12 +198,11 @@ if use_screenshots:
         )
 
 run = st.button(
-    "▶ Refresh dashboards + update presentation",
+    "Refresh dashboards + update presentation",
     type="primary",
     disabled=uploaded is None,
     use_container_width=True,
 )
-section_close()
 
 
 if run and uploaded:
@@ -412,10 +383,9 @@ if st.session_state.stats:
         f"SharePoint: {paths.get('sharepoint')}\n"
         f"Charts:     {paths.get('charts')}"
     )
-    st.caption("📤 The deck is ready in the hand-off folder — upload it to the SharePoint library:")
-    st.link_button(f"📁 {links.SHAREPOINT_LABEL}", links.SHAREPOINT_DECKS,
+    st.caption("The deck is ready in the hand-off folder — upload it to the SharePoint library:")
+    st.link_button(f"{links.SHAREPOINT_LABEL}", links.SHAREPOINT_DECKS,
                    use_container_width=True)
-    section_close()
 
 if st.session_state.preview_values:
     section_open(5, "Preview of selected KPIs")
@@ -436,7 +406,6 @@ if st.session_state.preview_values:
                 f"{fmt_preview(st.session_state.preview_values.get(key, ''))}</div></div>",
                 unsafe_allow_html=True,
             )
-    section_close()
 
 if st.session_state.output_bytes:
     section_open(6, "Download refreshed presentation")
@@ -447,20 +416,11 @@ if st.session_state.output_bytes:
         mime="application/vnd.openxmlformats-officedocument.presentationml.presentation",
         use_container_width=True,
     )
-    section_close()
 
 # ── Optional: a written summary of what actually changed, period over period ─────────────────────
-section_open(7, "Optional: summary of what changed")
-sc1, sc2 = st.columns([1.1, 2.9])
-with sc1:
-    build = st.button("📝 Build change summary", use_container_width=True)
-with sc2:
-    st.markdown(
-        "<div class='small-note'>Compares the newest reporting month against the previous one "
-        "(e.g. <i>Total revenue grew from 27.15B to 29.01B, +6.8%</i>) and lists the current "
-        "programme totals. Download as Word or Markdown.</div>",
-        unsafe_allow_html=True,
-    )
+section_open(4, "Optional: summary of what changed")
+with st.container():
+    build = st.button("Build change summary", use_container_width=True)
 
 if build:
     try:
@@ -487,7 +447,7 @@ if summary:
         st.markdown(f"<div class='small-note'>• {html.escape(m.phrase())}</div>",
                     unsafe_allow_html=True)
     for n in summary.notes:
-        st.markdown(f"<div class='small-note'>★ {html.escape(n)}</div>", unsafe_allow_html=True)
+        st.markdown(f"<div class='small-note'>{html.escape(n)}</div>", unsafe_allow_html=True)
     if summary.totals:
         st.markdown("#### Current totals")
         rows = "\n".join(
@@ -516,7 +476,6 @@ if summary:
             mime="text/markdown",
             use_container_width=True,
         )
-section_close()
 
 
 # ── Floating "Ask the data" bubble, bottom-right on every page ──────────────────────────────

@@ -30,32 +30,15 @@ from run_manifest import WriteRecord, last_run, record_run  # noqa: E402
 from ask_widget import render_ask_widget  # noqa: E402
 from ui_theme import (  # noqa: E402
     EXCEL_DIR,
-    file_row,
     flag,
     progress_ui,
-    section_close,
     section_open,
-    sidebar,
     title,
 )
 from ui_theme import inject_css  # noqa: E402
 
 inject_css()
-sidebar(
-    "Service 1 · Files to Databricks",
-    [
-        "Upload the new Excel sheet(s).",
-        "Check the routing plan (table + write mode).",
-        "Archive into the UC Volume + append the rows.",
-        "Genie spaces + dashboards refreshed at the end.",
-    ],
-)
-title(
-    "Files to",
-    "Databricks",
-    "Excel to UC Volume archive to clean &amp; derive the missing columns to <b>append</b> rows to the "
-    "bronze table to refresh Genie + dashboards. Archived files are never deleted.",
-)
+title("Load files to Databricks")
 
 st.session_state.setdefault("excel_plans", None)
 
@@ -73,25 +56,18 @@ if prev:
 
 # ── Step 1: Upload the Excel files ──────────────────────────────────────────────────────────────
 section_open(1, "Upload the new Excel sheet(s)")
-st.caption("Community, trainings, events, guild, revenue… — multiple files allowed")
 # The raw LMS exports are named `<id>_export_eLearning…` on BOTH platforms, so the word "eLearning"
 # cannot tell them apart — only the leading id can. Worth stating, because renaming a file or a new
 # course id appearing is exactly when a load would silently go to the wrong platform's table.
-st.markdown(
-    "<div class='small-note'>Raw LMS exports are recognised by their <b>id prefix</b>: "
-    "<code>100200_…</code> to <b>Beacon</b>, <code>300400_…</code> to <b>Atlas</b>. "
-    "Both platforms name their files <code>…_export_eLearning…</code>, so the id is the only thing "
-    "that tells them apart — keep it in the filename. <code>Teil</code>/<code>Deutsch</code> marks "
-    "the German version. The <code>YYYYMMDD</code> in the name is the <b>export date</b>, not the "
-    "reporting period — you run the export in August for the July period — so the "
-    "<b>reporting month you pick below wins</b>.</div>",
-    unsafe_allow_html=True,
-)
+with st.expander("How file names are read"):
+    st.markdown(
+        "- `100200_…` goes to **Beacon** and `300400_…` goes to **Atlas**, so keep the number in the name.\n"
+        "- `Teil` or `Deutsch` marks the German version.\n"
+        "- The date in the name is the export date. The reporting month you pick below is the one used."
+    )
 excel_files = st.file_uploader(
     "XLSX", type=["xlsx", "xls"], accept_multiple_files=True, label_visibility="collapsed"
 )
-for xf in excel_files or []:
-    file_row("📊", xf.name, f"{xf.size/1024:.0f} KB · ready")
 
 # ── Reporting month ─────────────────────────────────────────────────────────────────────────────
 # Real Beacon/Atlas/PlanTrack exports often carry NO date in the filename ("Beacon_Data_Awareness.xlsx"),
@@ -106,45 +82,35 @@ if excel_files:
     inferred = {xf.name: infer_reporting_month(xf.name) for xf in excel_files}
     found = sorted({m for m in inferred.values() if m})
     if needs_month:
-        st.markdown(
-            "<div class='small-note'>⚠️ <b>No reporting month in the filename</b> for "
-            f"<code>{html.escape(', '.join(needs_month))}</code>. Pick the month these rows "
-            "belong to — appended rows are tagged with it, and re-running the same month "
-            "replaces it instead of duplicating.</div>",
-            unsafe_allow_html=True,
-        )
-        # GUIDE (⚠️ CRITICAL: Guild Reporting_Month Rules): the month is the DATA PERIOD, not today's.
+        # GUIDE (CRITICAL: Guild Reporting_Month Rules): the month is the DATA PERIOD, not today's.
         # The guide exists because a June snapshot was tagged 2026.08 and the history was destroyed.
         # The default is therefore LAST month, and this states the rule where the choice is made.
+        one = len(needs_month) == 1
         st.markdown(
-            "<div class='small-note' style='margin-top:-.35rem'>Use the month the data is "
-            "<b>a snapshot of</b>, not today's month — a June export tagged as August overwrites "
-            "August and loses June. Default below is last month for that reason.</div>",
+            f"<div class='small-note'><b>{len(needs_month)} {'file has' if one else 'files have'} no month "
+            "in the name.</b> Pick the month the data describes, not today's month. Loading a month "
+            "again replaces it.</div>",
             unsafe_allow_html=True,
         )
-    mc1, mc2 = st.columns([1, 3])
-    with mc1:
+    with st.columns([1, 3])[0]:
         month_override = st.selectbox(
             "Reporting month", month_options(found[-1] if found else None),
             index=0,
             help="The period the data is a SNAPSHOT OF — not today's month. Applied only to files "
                  "with no month in their name; files that carry their own keep it.",
         )
-    with mc2:
-        # Show WHY a file uses the picked month. An LMS filename contains a date, so "uses the picked
-        # month" alone looked like the app had ignored it — say that the date is the export timestamp.
+    with st.expander("Month used for each file"):
+        # An LMS filename contains a date, so say that it is the export timestamp; otherwise "uses the
+        # picked month" looks as if the app ignored it.
         from excel_ingestion import export_timestamp_month
 
-        bits = []
+        rows = ["| File | Month | Source |", "|---|---|---|"]
         for n, m in inferred.items():
-            if m:
-                bits.append(f"<code>{html.escape(n)}</code> to <b>{m}</b> (from the name)")
-            else:
-                stamp = export_timestamp_month(n)
-                why = (f" — its <code>{stamp.replace('.', '')}…</code> is the <i>export date</i>, "
-                       "not the period" if stamp else "")
-                bits.append(f"<code>{html.escape(n)}</code> to <b>{month_override}</b>{why}")
-        st.markdown(f"<div class='small-note'>{' · '.join(bits)}</div>", unsafe_allow_html=True)
+            source = "file name" if m else (
+                "your choice (the date in the name is the export date)" if export_timestamp_month(n)
+                else "your choice")
+            rows.append(f"| {n.replace('|', ' ')} | {m or month_override} | {source} |")
+        st.markdown("\n".join(rows))
 
     # Re-running a month REPLACES it. That is what makes a re-run safe, and also what destroys a
     # snapshot if the month is wrong — so show which periods are already in each target table before
@@ -156,26 +122,16 @@ if excel_files:
     )
     if note:
         st.markdown(note, unsafe_allow_html=True)
-section_close()
 
 
 # ── Step 2: The plan ────────────────────────────────────────────────────────────────────────────
 section_open(2, "Routing plan &amp; write mode")
-oc1, oc2 = st.columns([1.1, 2.9])
-with oc1:
-    write_to_dbx = st.toggle(
-        "Write to Databricks",
-        value=False,
-        help="OFF = preview only (nothing is written). ON = archive to the Volume and write the "
-        "bronze table. Needs write grants and a running SQL warehouse.",
-    )
-with oc2:
-    st.markdown(
-        "<div class='small-note'>Each file is routed to its bronze table with the correct mode "
-        "(replace / append / new-table) from the <i>Data Ingestion Guide</i>. "
-        "<b>Nothing is written unless the toggle is on.</b></div>",
-        unsafe_allow_html=True,
-    )
+write_to_dbx = st.toggle(
+    "Write to Databricks",
+    value=False,
+    help="OFF = preview only (nothing is written). ON = archive to the Volume and write the "
+    "bronze table. Needs write grants and a running SQL warehouse.",
+)
 
 plans: list = []
 if excel_files:
@@ -196,15 +152,6 @@ if excel_files:
     # Build the same run-level view used by the writer now, so the preview does not misleadingly
     # show only each workbook's internal dedup count (e.g. 200 when 6 more overlap another file).
     prepared_frames, cross_file_removed = prepare_run_frames(plans)
-    if len(plans) > 1:
-        st.markdown(
-            "<div class='small-note'>Load order (enrichment sources first): "
-            + " to ".join(f"<code>{html.escape(p.route.table)}</code>" if p.route
-                         else f"<code>{html.escape(p.filename)}</code>" for _, p in plans)
-            + "</div>",
-            unsafe_allow_html=True,
-        )
-
     for plan_pos, (tmp, plan) in enumerate(plans):
         mode = plan.route.mode.value.upper().replace("_", " ") if plan.route else "NO MATCH"
         # ARCHIVE_ONLY files (the derived Unregistered_Members report) legitimately have no table —
@@ -218,22 +165,21 @@ if excel_files:
         body = (
             f"<div class='plan-box'><b>{html.escape(plan.filename)}</b> "
             f"<span class='mode-tag'>{mode}</span><br>"
-            f"🎯 <b>{html.escape(target)}</b><br>"
-            f"🗄️ archive to <code>{html.escape(plan.volume_target or '—')}</code><br>"
-            f"🔢 rows: {rows}"
-            + (f" &nbsp;·&nbsp; 🗓️ {plan.reporting_month}" if plan.reporting_month else "")
+            f"{html.escape(target)}<br>{rows} rows"
+            + (f", month {plan.reporting_month}" if plan.reporting_month else "")
+            + "<details><summary>What will change</summary>"
+            f"<div class='small-note'>Archived to <code>{html.escape(plan.volume_target or '—')}</code></div>"
         )
         if plan.route and plan.route.note:
-            body += f"<br><span class='small-note'>ℹ️ {html.escape(plan.route.note)}</span>"
+            body += f"<div class='small-note'>{html.escape(plan.route.note)}</div>"
         for w in plan.warnings:
-            body += f"<br><span class='small-note'>• {html.escape(w)}</span>"
+            body += f"<div class='small-note'>• {html.escape(w)}</div>"
         if plan.route and plan.route.cleaning in {"teams_listing", "guild"}:
             body += (
-                "<br><span class='small-note'>• This is the file-cleaning preview, not the member "
-                "KPI. Community email cells are left exactly as uploaded—including blanks—and every "
-                "row counts as a member. Guild remains separate.</span>"
+                "<div class='small-note'>• Every row counts as a member, including rows without an "
+                "email. The Guild is counted separately.</div>"
             )
-        body += "</div>"
+        body += "</details></div>"
         st.markdown(body, unsafe_allow_html=True)
 
         # ── The filename did not match a rule: look INSIDE the file and let the user choose ──────
@@ -262,7 +208,7 @@ if excel_files:
                     chosen = sugg[opts.index(picked)]
                     st.session_state.setdefault("manual_routes", {})[plan.filename] = chosen.table
                     st.markdown(
-                        f"<div class='small-note ok'>✔ Will write to "
+                        f"<div class='small-note ok'>Will write to "
                         f"<code>{html.escape(chosen.full_table)}</code></div>",
                         unsafe_allow_html=True,
                     )
@@ -282,7 +228,7 @@ if excel_files:
             bd = None
         if bd is not None and len(bd):
             with st.expander(
-                f"📚 What this file contains — platform, course, language ({len(bd)} groups)"
+                f"What this file contains — platform, course, language ({len(bd)} groups)"
             ):
                 cols = list(bd.columns)
                 head = "| " + " | ".join(cols) + " |"
@@ -303,30 +249,28 @@ if excel_files:
     targeted = {p.route.table for _, p in plans if p.route}
     if "analytics_teams_listing" in targeted:
         flag(
-            "ℹ <b>Month format.</b> <code>analytics_teams_listing</code> stores months with a "
-            "<b>hyphen</b> (<code>2026-06</code>) unlike every other table. Per your decision the "
+            "<b>Month format.</b> <code>analytics_teams_listing</code> stores months with a "
+            "<b>hyphen</b> (<code>2026-06</code>) unlike every other table. The "
             "writer reads the table's existing format and matches it, so no filter will split."
         )
     if targeted & {"atlas_training_completions", "beacon_training_completions"}:
         flag(
-            "ℹ <b>Period column will be added.</b> The completions tables have no "
+            "<b>Period column will be added.</b> The completions tables have no "
             "<code>reporting_month</code>; on write it is added and the existing rows are "
             "backfilled as <code>2026.06</code>, so appends stay filterable and re-runnable."
         )
 else:
     st.caption("Upload Excel sheets above to see the load plan.")
-section_close()
 
 
 # ── Step 3: Run ─────────────────────────────────────────────────────────────────────────────────
 section_open(3, "Load into Databricks")
 run = st.button(
-    "▶ Archive + load into Databricks",
+    "Archive + load into Databricks",
     type="primary",
     disabled=not plans,
     use_container_width=True,
 )
-section_close()
 
 if run and plans:
     step, log_ok, done = progress_ui()

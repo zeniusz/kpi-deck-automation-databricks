@@ -36,27 +36,12 @@ from run_manifest import read_manifest  # noqa: E402
 from ui_theme import (  # noqa: E402
     fmt_preview,
     inject_css,
-    section_close,
     section_open,
-    sidebar,
     title,
 )
 
 inject_css()
-sidebar(
-    "Reports",
-    [
-        "Pick the month to report on.",
-        "Choose what to compare it against.",
-        "Download as Word or Markdown.",
-    ],
-)
-title(
-    "Reports &amp;",
-    "Summaries",
-    "Pick a month and download a written report of what changed and how much everything grew. "
-    "Nothing is loaded or modified — this only reads.",
-)
+title("Reports")
 
 st.session_state.setdefault("rep_summary", None)
 
@@ -81,8 +66,10 @@ periods: list[str] = []
 try:
     periods = _load_periods()
 except Exception as exc:  # noqa: BLE001 — warehouse may be down; the page must still render
-    st.warning(f"Could not read the reporting periods ({exc}).")
-    if st.button("🔄 Retry"):
+    st.warning("Databricks is not connected, so the months cannot be listed. Check the sign-in, then retry.")
+    with st.expander("Error details"):
+        st.text(str(exc))
+    if st.button("Retry"):
         _load_periods.clear()
         st.rerun()
 
@@ -107,7 +94,6 @@ else:
             + "</div>",
             unsafe_allow_html=True,
         )
-section_close()
 
 
 # ── Step 2: Build ───────────────────────────────────────────────────────────────────────────────
@@ -119,17 +105,10 @@ chosen_labels = st.multiselect(
     help="Short names keep the chips readable. Pick one, several, or leave all selected.",
 )
 chosen = [k for k, v in PROGRAMMES.items() if v in chosen_labels]
-if chosen:
-    st.markdown(
-        "<div class='small-note'>Covering: "
-        + " · ".join(html.escape(PROGRAMME_NAMES[k]) for k in chosen)
-        + "</div>",
-        unsafe_allow_html=True,
-    )
 
 b1, b2 = st.columns([1.2, 2.8])
 with b1:
-    build = st.button("📝 Build report", type="primary", use_container_width=True,
+    build = st.button("Build report", type="primary", use_container_width=True,
                       disabled=not periods or not chosen)
 with b2:
     if not chosen:
@@ -164,7 +143,6 @@ if build:
                 conn.close()
     except Exception as exc:  # noqa: BLE001
         st.error(f"Could not build the report: {exc}")
-section_close()
 
 
 # ── Step 3: Read + download ─────────────────────────────────────────────────────────────────────
@@ -199,7 +177,7 @@ if summary:
     if summary.notes:
         st.markdown("#### Highlights")
         for n in summary.notes:
-            st.markdown(f"<div class='small-note'>★ {html.escape(n)}</div>",
+            st.markdown(f"<div class='small-note'>{html.escape(n)}</div>",
                         unsafe_allow_html=True)
 
     comparable = [m for m in summary.movements if m.previous is not None]
@@ -242,7 +220,7 @@ if summary:
         "historic months — open the <b>Enablement KPIs</b> folder in SharePoint.</div>",
         unsafe_allow_html=True,
     )
-    st.link_button(f"📁 {links.SHAREPOINT_LABEL}", links.SHAREPOINT_DECKS,
+    st.link_button(f"{links.SHAREPOINT_LABEL}", links.SHAREPOINT_DECKS,
                    use_container_width=True)
 
     stamp = (summary.current_period or "report").replace(".", "_").replace("-", "_")
@@ -263,7 +241,6 @@ if summary:
             file_name=f"Analytics KPI report {stamp}.md",
             mime="text/markdown", use_container_width=True,
         )
-    section_close()
 
 
 # ── Floating "Ask the data" bubble, bottom-right on every page ──────────────────────────────

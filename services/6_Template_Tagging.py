@@ -14,25 +14,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import template_tagger as tt  # noqa: E402
 from ask_widget import render_ask_widget  # noqa: E402
-from ui_theme import inject_css, section_close, section_open, sidebar, title  # noqa: E402
+from ui_theme import inject_css, section_open, title  # noqa: E402
 
 DEMO_SPEC = Path(__file__).resolve().parent.parent / "demo_data" / "demo_template_spec.json"
 
 inject_css()
-sidebar(
-    "Template tagging",
-    [
-        "Upload an untagged deck.",
-        "See every text box and picture per slide.",
-        "Describe which shape is which KPI or chart.",
-        "Download the tagged template.",
-    ],
-)
-title("Template", "Tagging", "Beta — name the shapes the refresher is allowed to change.")
+title("Tag a template")
 
 section_open(1, "Upload the untagged deck")
 deck_file = st.file_uploader("PowerPoint (.pptx)", type=["pptx"], label_visibility="collapsed")
-section_close()
 
 if deck_file is not None:
     deck_bytes = deck_file.getvalue()
@@ -46,7 +36,6 @@ if deck_file is not None:
     st.caption("Text boxes and large pictures, by slide. Copy the exact text into the spec below.")
     with st.container(height=380):
         st.table(tt.inventory(prs))
-    section_close()
 
     section_open(3, "Tagging spec")
     st.caption(
@@ -58,7 +47,6 @@ if deck_file is not None:
     uploaded_spec = st.file_uploader("…or upload a spec file", type=["json"])
     if uploaded_spec is not None:
         spec_text = uploaded_spec.getvalue().decode("utf-8")
-    section_close()
 
     section_open(4, "Tag and download")
     if st.button("Tag the deck", type="primary"):
@@ -76,6 +64,5 @@ if deck_file is not None:
                 file_name=f"{Path(deck_file.name).stem}_tagged.pptx",
                 mime="application/vnd.openxmlformats-officedocument.presentationml.presentation",
             )
-    section_close()
 
 render_ask_widget("6_tagging")

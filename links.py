@@ -56,42 +56,16 @@ LOCAL_HANDOFF_LABEL = "sharepoint_upload/"  # shown in the UI (no machine-specif
 
 
 def render(st) -> None:
-    """Render the links section as four separate zones. Takes `st` so this module stays
-    import-light and UI-agnostic."""
-    from ui_theme import zone_close, zone_open
+    """Links to everything outside the app. Takes `st` so this module stays import-light."""
+    from ui_theme import zone_open
 
-    # ── Presentations ───────────────────────────────────────────────────────────────────────────
-    zone_open(
-        "Presentations",
-        "Where the finished decks are stored. The app also writes each refreshed deck to "
-        f"<code>{LOCAL_HANDOFF_LABEL}</code> — copy it into the library below.",
-    )
-    st.link_button(SHAREPOINT_LABEL, SHAREPOINT_DECKS, use_container_width=True)
-    zone_close()
-
-    # ── Dashboards ──────────────────────────────────────────────────────────────────────────────
-    zone_open("Dashboards", "The sources the deck's charts are captured from.")
-    cols = st.columns(2)
-    for i, (name, url) in enumerate(DASHBOARDS.items()):
-        with cols[i % 2]:
-            st.link_button(name, url, use_container_width=True)
-    zone_close()
-
-    # ── Genie ───────────────────────────────────────────────────────────────────────────────────
-    zone_open("Genie space", "Ask questions in natural language against these tables.")
-    for name, url in GENIE_SPACES.items():
-        st.link_button(name, url, use_container_width=True)
-    zone_close()
-
-    # ── Databricks data ─────────────────────────────────────────────────────────────────────────
-    zone_open(
-        "Databricks data",
-        f"Raw source files are archived under <code>{VOLUMES_ROOT}</code> — "
-        "this app never deletes them.",
-    )
-    d1, d2 = st.columns(2)
-    with d1:
-        st.link_button("Bronze schema", BRONZE_SCHEMA_URL, use_container_width=True)
-    with d2:
-        st.link_button("Gold schema", GOLD_SCHEMA_URL, use_container_width=True)
-    zone_close()
+    groups = {
+        "Finished decks": {SHAREPOINT_LABEL: SHAREPOINT_DECKS},
+        "Dashboards": DASHBOARDS,
+        "Databricks": {**GENIE_SPACES, "Bronze schema": BRONZE_SCHEMA_URL, "Gold schema": GOLD_SCHEMA_URL},
+    }
+    for col, (name, items) in zip(st.columns(len(groups)), groups.items()):
+        with col:
+            zone_open(name)
+            for label, url in items.items():
+                st.link_button(label, url, use_container_width=True)
