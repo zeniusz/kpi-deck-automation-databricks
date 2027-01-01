@@ -80,9 +80,9 @@ order (registrations before the listings that read their Country).
 
 ![Routing plan: community and listing](docs/screenshots/02b_routing_plan_community_listing.png)
 
-* `Analytics Community (2026.07.03).xlsx` → `FULL REPLACE`, **41 → 40 rows**: one repeat submission by
+* `Analytics Community (2026.07.03).xlsx` → `Full replace`, **41 → 40 rows**: one repeat submission by
   the same person was dropped, keeping the newest.
-* `Analytics Community 2026.07.xlsx` → `APPEND`, 63 rows: Country derived for all 63 and Company for
+* `Analytics Community 2026.07.xlsx` → `Append`, 63 rows: Country derived for all 63 and Company for
   60 from the email domain; 3 rows with no email are kept for audit and counted in the raw total.
 
 ![Routing plan: guild and learning exports](docs/screenshots/02c_routing_plan_guild_atlas.png)
@@ -96,7 +96,7 @@ order (registrations before the listings that read their Country).
 * Re-running a month **replaces that month only** (delete-then-insert per table and month), so a
   second upload cannot double-count. The plan shows which periods the target table already holds.
 
-**3 · Unknown files are not guessed.** If no rule matches, the plan says `NO MATCH`, nothing is
+**3 · Unknown files are not guessed.** If no rule matches, the plan says `No match`, nothing is
 written, and the app inspects the *contents*: when the columns resemble a known table it offers a
 ranked choice with a confidence score; otherwise it asks for a rename.
 

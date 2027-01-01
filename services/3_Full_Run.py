@@ -119,13 +119,13 @@ if excel_files:
     plans.sort(key=lambda tp: order_index(tp[1].route.table if tp[1].route else None))
     prepared_frames, cross_file_removed = prepare_run_frames(plans)
     for plan_pos, (_, plan) in enumerate(plans):
-        mode = plan.route.mode.value.upper().replace("_", " ") if plan.route else "NO MATCH"
+        mode = plan.route.mode.value.replace("_", " ").capitalize() if plan.route else "No match"
         final_rows = len(prepared_frames[plan_pos]) if plan.route else plan.rows_in
         cross_note = cross_file_removed.get(plan_pos, 0)
         st.markdown(
             f"<div class='plan-box'><b>{html.escape(plan.filename)}</b> "
             f"<span class='mode-tag'>{mode}</span><br>"
-            f"{html.escape(plan.full_table or ('— archived to the Volume only' if plan.route and plan.route.mode.value == 'archive_only' else '— no matching rule'))}"
+            f"{html.escape(plan.full_table or ('Archived to the Volume only' if plan.route and plan.route.mode.value == 'archive_only' else 'No rule matches this file name'))}"
             + (f" &nbsp;·&nbsp; {plan.reporting_month}" if plan.reporting_month else "")
             + f"<br>{plan.rows_in} to {final_rows} rows"
             + (f"<br><span class='small-note'>• {cross_note} additional cross-file duplicate(s) "

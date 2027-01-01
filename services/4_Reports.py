@@ -63,9 +63,11 @@ def _load_periods() -> list[str]:
 section_open(1, "Choose the reporting month")
 
 periods: list[str] = []
+offline = False
 try:
     periods = _load_periods()
 except Exception as exc:  # noqa: BLE001 — warehouse may be down; the page must still render
+    offline = True
     st.warning("Databricks is not connected, so the months cannot be listed. Check the sign-in, then retry.")
     with st.expander("Error details"):
         st.text(str(exc))
@@ -76,7 +78,8 @@ except Exception as exc:  # noqa: BLE001 — warehouse may be down; the page mus
 pc1, pc2, pc3 = st.columns([1.2, 1.2, 1.6])
 month = compare_to = None
 if not periods:
-    st.caption("No reporting periods found yet — load some data first.")
+    if not offline:
+        st.caption("No months yet. Load some data first.")
 else:
     with pc1:
         month = st.selectbox("Reporting month", periods, index=0)

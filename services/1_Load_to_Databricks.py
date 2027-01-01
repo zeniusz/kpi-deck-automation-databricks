@@ -153,13 +153,13 @@ if excel_files:
     # show only each workbook's internal dedup count (e.g. 200 when 6 more overlap another file).
     prepared_frames, cross_file_removed = prepare_run_frames(plans)
     for plan_pos, (tmp, plan) in enumerate(plans):
-        mode = plan.route.mode.value.upper().replace("_", " ") if plan.route else "NO MATCH"
+        mode = plan.route.mode.value.replace("_", " ").capitalize() if plan.route else "No match"
         # ARCHIVE_ONLY files (the derived Unregistered_Members report) legitimately have no table —
         # distinguish that from a file we simply could not route.
         if plan.route and plan.route.mode.value == "archive_only":
-            target = "— archived to the Volume only (derived report, no table)"
+            target = "Archived to the Volume only (derived report, no table)"
         else:
-            target = plan.full_table or "— (no matching table rule)"
+            target = plan.full_table or "No rule matches this file name"
         final_rows = len(prepared_frames[plan_pos]) if plan.route else plan.rows_in
         rows = f"{plan.rows_in} to {final_rows}" if plan.route else str(plan.rows_in)
         body = (

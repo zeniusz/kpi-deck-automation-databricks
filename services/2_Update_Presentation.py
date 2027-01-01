@@ -86,8 +86,8 @@ with d2:
         )
     else:
         st.markdown(
-            "<div class='small-note'>No load recorded by this app yet — that's fine, the deck is "
-            "built from whatever is already in Databricks.</div>",
+            "<div class='small-note'>Nothing loaded from this app yet. The deck uses what is "
+            "already in Databricks.</div>",
             unsafe_allow_html=True,
         )
 
